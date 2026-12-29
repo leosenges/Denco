@@ -1,4 +1,4 @@
-# DIA Self-Awareness Log
+# Functional self-model log: measured capability gaps and phase weight adjustments. This is performance monitoring, not a claim of consciousness.
 
 ## 2026-07-28 Ciclo #199
 
