@@ -1,6 +1,3 @@
-Acá va completo, listo para pegar. Inglés primero para vidriera laboral, sin sobreafirmar y con el legado rotulado.
-
-```markdown
 # DENCO: Breath Pre-screening Research Prototype
 
 DENCO is a research prototype for breath based pre-screening. It explores whether exhaled breath signals, recorded under a controlled sampling protocol, can support longitudinal follow-up and clinician review.
