@@ -1,120 +1,87 @@
-DENCO
-DENCO is a research prototype for breath pre-screening. It is not a diagnostic device, and clinical performance has not yet been established.
+Acá va completo, listo para pegar. Inglés primero para vidriera laboral, sin sobreafirmar y con el legado rotulado.
 
-Current status
-Hardware: ESP32, SDP810 (flow sensing), BME690 (gas sensing).
+```markdown
+# DENCO: Breath Pre-screening Research Prototype
 
-Milestone: sensor repeatability across devices, blanks, and days.
+DENCO is a research prototype for breath based pre-screening. It explores whether exhaled breath signals, recorded under a controlled sampling protocol, can support longitudinal follow-up and clinician review.
 
-Intelligence layer: DIA (Intelligence Agent), an autonomous L4 agent running locally on modest hardware (tested on legacy x86 with 28 GB DDR3) with a quantized Qwen 7B core and a native knowledge graph.
+**Status:** research and development. DENCO is not a diagnostic device. Clinical sensitivity, specificity and diagnostic performance have not yet been established. Results must be interpreted by qualified health professionals.
 
-What this means: the current work is about demonstrating that the sensor signal is stable and reproducible, and that DIA can learn and connect knowledge — not about clinical validation or diagnostic claims.
+## Current milestone
 
-What DENCO is
-A research platform for exploring breath-based pre-screening.
+The current milestone is measurement repeatability: same person, repeated samples, blanks before, between and after sampling, different days, different sample order and comparison across devices. Clinical claims come after repeatability, not before.
 
-A system that acquires, stores, and processes sensor signals (VOCs, flow) under controlled conditions.
+## Current hardware
 
-A work-in-progress toward repeatable measurements, with an autonomous agent (DIA) that maintains a semantic knowledge graph and explains its reasoning.
+- **ESP32:** acquisition and device control.
+- **SDP810:** flow sensing, used to mark exhalation start and end and to estimate sampled volume.
+- **BME690:** gas sensing for breath signal exploration.
 
-What DENCO is not
-Not a diagnostic device. No clinical performance has been established.
+Sampling uses interchangeable mouthpieces with a disposable medical grade paper cover. The filter is changed for each intake and mouthpieces are autoclaved between uses, following the written sampling protocol. Samples are only accepted when the protocol is followed.
 
-Not a validated medical product. No regulatory clearance, no clinical trials, no diagnostic claims.
+## Software
 
-Not a substitute for clinical judgment. Any output is research-grade and must not be used for medical decisions.
+- Local acquisition and session logging.
+- Longitudinal records for repeated measurements over time.
+- Technical reports in PDF.
+- Interoperability work based on HL7 FHIR R4, with synthetic examples only in public material.
+- Local assistant component, DIA, for bounded clinical communication tasks, deterministic routing and auditable responses.
 
-Architecture (current)
-Layer	Component
-Acquisition	ESP32, SDP810, BME690
-Transport	IoT protocols (MQTT, WebSocket, BLE)
-Storage	PostgreSQL (raw samples), TimescaleDB (time-series)
-Processing	DENCO pipeline (signal processing, feature extraction)
-Intelligence	DIA (L4 agent), Qwen 7B (quantized), semantic knowledge graph
-Interface	Flask dashboard, APIs
-Security	RBAC, prepared statements, form validation
-DIA (Intelligence Agent)
-DIA is an autonomous L4 agent (L4_SELF_EVOLUTION) designed for ultra-low-power Edge AI. It runs locally on modest hardware and is coupled to a large native knowledge graph.
+Public examples must not contain real patient data. Location related features require explicit privacy governance and are not shown with real records in this repository.
 
-Current evolution (DIA dashboard)
-Autonomous cycles completed: 450+ optimization and self-research cycles.
+## Evidence and audits
 
-Active knowledge base: 34,000+ dynamic entries (16.2M+ words).
+Related public work:
 
-Semantic graph: 6,700+ structured concepts with 57,000+ cross-domain interrelations in real time.
+- MedGemma Spanish edge audit: https://github.com/leosenges/medgemma-spanish-edge-audit
+- Hugging Face dataset: https://huggingface.co/datasets/Dencosistemas/medgemma-spanish-cot-leak-audit
+- Upstream issue: https://github.com/Google-Health/medgemma/issues/89
 
-Noise filter: autonomous removal of redundant tokens and stop-words directly on the graph to prevent RAM saturation.
+In that audit, an unguarded MedGemma configuration leaked English reasoning text in 20 of 40 runs across two template conditions. The DIA control arm showed 0 leaks in 20 observed runs. That is an observed result in that protocol, not a general guarantee.
 
-Black-box architecture (private components)
-To protect the intellectual property of the SaMD device, critical components operate as local binary/private modules, communicated through the Brain Server v3.0 (Python 3.11, Port 5001).
+## Repository contents
 
-Semantic Knowledge Base (Atomic JSON Graph): DIA's knowledge resides in a constantly expanding JSON structure, protected by an Atomic Write Protocol (write-tmp → fsync → atomic rename) that mitigates link corruption on power loss or thread failures.
+This repository contains historical prototype code and documentation, including:
 
-Intent & Emotion Engine: an intermediate processor analyzes the user's intentions and emotional curves (classified as Curiosity, Urgency, Validation) to dynamically modulate the LLM inference temperature (0.1 for strict technical audits, 0.7 for explanatory XAI analogies).
+- `interfaz_denco.py`: prototype interface.
+- `database_manager.py`: local records management.
+- `modelo_ia.py`: exploratory model client.
+- `buscador_dialog.py`: search and longitudinal follow-up interface.
+- `analisis_evolucion.py`: trend analysis.
+- `pdf_generator.py`: technical report generation.
+- `visualizador.py`: charts and correlations.
+- `index.html`, `App.tsx`: web documentation and interface experiments.
+- Technical and preparation documents in Spanish.
 
-Resilience & Self-Defense (Circuit Breaker): hot monitoring that mitigates systemic collapses. If DIA detects a base-code assertion failure ratio ≥ 25% or 5 consecutive errors, the Circuit Breaker freezes automatic deployment, activates the Meta-Skip mechanism to isolate the failure source, and emits local telemetry alerts.
+## Legacy stage
 
-Data flow and cross-domain connections
-text
-[Physical sensors BME/SDP] → [Raw samples in PostgreSQL]
-                                      ↓
-[Semantic JSON Graph] 🔀 [Qwen 7B inference (variable temp)] → [Medical XAI explainability]
-                                      ↓
-                    [Auto-Debug pipeline (action_audit.jsonl)]
-Repository layout
-firmware/ — ESP32 firmware, sensor drivers, acquisition loop.
+Earlier versions used Arduino with BME280 and CCS811 sensors and exploratory KMeans clustering. That stage is preserved as project history. It should not be read as current hardware, current sampling protocol or clinical validation.
 
-pipeline/ — signal processing, feature extraction, model training (retrain_v56.py uses fixed hyperparameters: 200 trees, depth 15).
+Earlier text referred to Warburg effect hypotheses. That remains a research hypothesis, not an established detection claim.
 
-dashboard/ — Flask interface, APIs.
+## Running the historical prototype
 
-dia/ — DIA agent, semantic graph, Brain Server v3.0.
+The historical code is not a turnkey medical device. Local configuration is required.
 
-docs/ — protocol, calibration, and validation notes.
+1. Clone the repository.
+2. Copy `config.py.example` to `config.py` and review every value before use.
+3. Install dependencies with `pip install -r requirements.txt`.
+4. Review the entry point you intend to run. Do not connect real patient data to prototype code.
 
-data/ — sample datasets and blank runs.
+## Roadmap
 
-Getting started
-Flash the ESP32 firmware (firmware/).
+- Complete sensor integration with ESP32, SDP810 and BME690.
+- Run repeatability experiments across devices, blanks, days and sample order.
+- Publish a clean synthetic FHIR R4 example in a separate repository.
+- Validate sampling, reporting and review workflow with clinicians.
+- Only after repeatability and clinical study design, evaluate diagnostic performance.
 
-Start the PostgreSQL/TimescaleDB instance and the dashboard (dashboard/).
+## Author
 
-Start the Brain Server v3.0 (dia/, port 5001).
+Hugo Leonardo La Cruz Senges
+AI Evaluation and Reliability Engineer
+Paysandú, Uruguay. Open to remote roles and consulting.
 
-Run a blank acquisition and a sample acquisition.
-
-Inspect repeatability metrics in pipeline/.
-
-Repeatability milestone
-The current milestone is sensor repeatability across devices, blanks, and days. Success criteria:
-
-Across devices: consistent signal across multiple ESP32 + SDP810 + BME690 units.
-
-Across blanks: stable baseline with no sample.
-
-Across days: drift within acceptable bounds over repeated runs.
-
-Limitations
-No clinical validation.
-
-No diagnostic claims.
-
-No regulatory clearance.
-
-Sensor repeatability is still being established.
-
-Models use fixed hyperparameters; no hyperparameter search is performed in the current pipeline (retrain_v56.py: 200 trees, depth 15).
-
-DIA's knowledge graph grows autonomously; not all inferred relations are clinically verified.
-
-Contributing
-Keep changes small and documented.
-
-Do not introduce diagnostic claims in code, docs, or UI.
-
-Report repeatability results with device, blank, and day metadata.
-
-Respect the atomic write protocol for the semantic graph.
-
-License
-Research prototype. License to be defined.
+Email: dencosistemas@gmail.com
+LinkedIn: https://www.linkedin.com/in/hugo-leonardo-la-cruz-senges-224114322
+```
